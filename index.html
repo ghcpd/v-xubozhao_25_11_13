@@ -1,41 +1,310 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Broken UI Example</title>
-    <style>
-        body {
-            background: #eee;
-            color: #999;
-            font-size: 12px;
-            text-align: center;
-        }
-        .btn {
-            background-color: lightgray;
-            color: white;
-            padding: 5px;
-            border: none;
-        }
-        .container {
-            width: 1000px;
-            margin: 0 auto;
-        }
-        h1 {
-            color: #ccc;
-        }
-        input {
-            border: none;
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Accessible UI Example</title>
+  <meta name="description" content="Responsive and accessible UI sample with improved contrast, focus states, and semantic structure." />
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --text: #0f1724;
+      --accent: #0b63ff;
+      --accent-700: #054aad;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(2,6,23,0.08);
+    }
+    html,body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    a { color: var(--accent); }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      background: #111827;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      z-index: 500;
+    }
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 48px auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    header .branding {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: inline-grid;
+      place-items: center;
+      background: linear-gradient(135deg,var(--accent),var(--accent-700));
+      color: white;
+      border-radius: 10px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(11,99,255,0.14);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    p.lead {
+      margin: 4px 0 0 0;
+      color: var(--muted);
+    }
+    main[role="main"] {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      border: 1px solid rgba(18,22,41,0.04);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width:720px){
+      .layout { grid-template-columns: 1fr 360px; }
+      .card { padding: 28px; }
+    }
+    .form-title { margin: 0 0 8px 0; font-size: 1.125rem; }
+    .muted { color: var(--muted); }
+
+    form label { display:block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+    .form-row { margin-bottom: 14px; }
+    input[type="text"], input[type="email"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #e6e9ee;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1rem;
+      transition: box-shadow 160ms cubic-bezier(.2,.8,.2,1), border-color 160ms;
+      box-shadow: 0 1px 0 rgba(15,23,36,0.02);
+    }
+    input::placeholder { color: #9aa3b2; }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(11,99,255,0.28);
+      box-shadow: 0 12px 28px rgba(11,99,255,0.06), 0 0 0 5px rgba(11,99,255,0.08);
+    }
+    .hint { font-size: 0.9rem; color: var(--muted); }
+
+    .btn {
+      appearance: none;
+      background: var(--accent);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(11,99,255,0.12);
+      transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+      font-size: 1rem;
+    }
+    .btn:hover { transform: translateY(-1px); background: var(--accent-700); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus { outline: none; box-shadow: 0 0 0 5px rgba(11,99,255,0.12); }
+    .btn[disabled] { background: #b9c7ef; color: #f8fafc; cursor: not-allowed; box-shadow: none; transform: none; opacity: 0.85; }
+    .btn.secondary { background: #f1f5f9; color: var(--text); box-shadow: none; border: 1px solid rgba(15,23,36,0.04); }
+    .helper { display: flex; gap: 12px; align-items:center; margin-top: 12px; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .result { border-radius: 10px; padding: 12px 14px; background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.12); color: #065f46; }
+    .error { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.12); color: var(--danger); }
+    .sr-only { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+    footer { margin-top: 18px; color: var(--muted); font-size: 0.9rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap:wrap; align-items:center; }
+    footer a { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(11,99,255,0.18);} 
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .btn, input, textarea { transition: none; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Welcome!</h1>
-        <p>This page has several accessibility and layout issues.</p>
-        <label>Name</label>
-        <input type="text">
-        <button class="btn">Submit</button>
-    </div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="container">
+    <header>
+      <div class="branding">
+        <span class="logo" aria-hidden="true">A</span>
+        <div>
+          <h1>Accessible UI</h1>
+          <p class="lead muted">A small responsive form with focus-visible highlights and accessible feedback.</p>
+        </div>
+      </div>
+      <nav aria-label="Main actions">
+        <button class="btn secondary" type="button" aria-label="Help" onclick="alert('Need help? You can contact support via Contact us or use the Contact form on this page.');">Help</button>
+      </nav>
+    </header>
+
+    <main id="main" role="main">
+      <section class="layout">
+        <div class="card" aria-labelledby="form-title">
+          <h2 id="form-title" class="form-title">Sign up for updates</h2>
+          <p class="muted">We’ll keep you posted with occasional product news. Your data stays private.</p>
+
+          <form id="signup-form" novalidate>
+            <div class="form-row">
+              <label for="name">Full name <span class="sr-only">(required)</span></label>
+              <input id="name" name="name" type="text" placeholder="First and last name" required aria-required="true" aria-describedby="name-hint" autocomplete="name" aria-invalid="false">
+              <p id="name-hint" class="hint">Enter your real name so we can personalize updates.</p>
+            </div>
+            <div class="form-row">
+              <label for="email">Email address <span class="sr-only">(required)</span></label>
+              <input id="email" name="email" type="email" placeholder="you@example.com" required aria-required="true" aria-describedby="email-hint" autocomplete="email" aria-invalid="false">
+              <p id="email-hint" class="hint">We’ll only use this to send our updates. No spam.</p>
+            </div>
+            <div class="form-row">
+              <button class="btn" id="submit" type="submit" disabled aria-disabled="true">Subscribe</button>
+              <span class="sr-only" id="statusMsg" role="status" aria-live="polite"></span>
+            </div>
+            <div id="liveResult" class="sr-only" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <aside class="card" aria-labelledby="about-section">
+          <h3 id="about-section">Why subscribe?</h3>
+          <p class="muted">Receive product updates, tips, and best practices on accessibility and design. Unsubscribe anytime with one click.</p>
+
+            <div class="helper">
+            <div class="meta">100% private · No spam</div>
+            <button class="btn secondary" type="button" aria-pressed="false" onclick="document.getElementById('submit').focus();">Sign me up</button>
+          </div>
+        </aside>
+      </section>
+
+      <footer>
+        <div>Made with accessibility in mind</div>
+        <div class="muted">Need help? <a href="#" onclick="event.preventDefault(); alert('Contact form');">Contact us</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('signup-form');
+      const status = document.getElementById('statusMsg');
+      const result = document.getElementById('liveResult');
+
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const submit = document.getElementById('submit');
+
+      function showMessage(type, text) {
+        status.textContent = text;
+        result.className = type === 'success' ? 'result' : 'error';
+        result.textContent = text;
+        result.classList.remove('sr-only');
+        status.classList.remove('sr-only');
+        if(type === 'success'){
+          form.querySelectorAll('input').forEach(i => i.value = '');
+        }
+        nameInput.setAttribute('aria-invalid', 'false');
+        emailInput.setAttribute('aria-invalid', 'false');
+        result.setAttribute('tabindex', '-1');
+        result.focus();
+        validateForm();
+      }
+
+      function validateEmail(s) {
+        return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
+      }
+
+      function validateForm() {
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const isValid = name !== '' && validateEmail(email);
+        submit.disabled = !isValid;
+        if (submit.disabled) {
+          submit.setAttribute('aria-disabled', 'true');
+        } else {
+          submit.setAttribute('aria-disabled', 'false');
+        }
+      }
+
+      function setInvalid(input, invalid) {
+        input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      }
+
+      nameInput.addEventListener('input', () => {
+        setInvalid(nameInput, nameInput.value.trim() === '');
+        validateForm();
+      });
+
+      emailInput.addEventListener('input', () => {
+        setInvalid(emailInput, !validateEmail(emailInput.value.trim()));
+        validateForm();
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        if (!name) {
+          setInvalid(nameInput, true);
+          showMessage('error', 'Please enter your name.');
+          nameInput.focus();
+          return;
+        }
+        if (!email || !validateEmail(email)) {
+          setInvalid(emailInput, true);
+          showMessage('error', 'Please enter a valid email address.');
+          emailInput.focus();
+          return;
+        }
+        // Simulate server call
+        showMessage('success', `Thanks, ${name}! You’re subscribed with ${email}.`);
+      });
+
+      // Validate once on load, keep the submit disabled until form is filled correctly
+      validateForm();
+    })();
+  </script>
 </body>
 </html>
