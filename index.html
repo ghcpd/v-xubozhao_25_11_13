@@ -3,39 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Broken UI Example</title>
+    <title>Improved UI — Accessible Example</title>
+    <link rel="stylesheet" href="styles.css">
     <style>
-        body {
-            background: #eee;
-            color: #999;
-            font-size: 12px;
-            text-align: center;
-        }
-        .btn {
-            background-color: lightgray;
-            color: white;
-            padding: 5px;
-            border: none;
-        }
-        .container {
-            width: 1000px;
-            margin: 0 auto;
-        }
-        h1 {
-            color: #ccc;
-        }
-        input {
-            border: none;
-        }
+        /* Minimal, page-specific tweaks can remain inline when needed */
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Welcome!</h1>
-        <p>This page has several accessibility and layout issues.</p>
-        <label>Name</label>
-        <input type="text">
-        <button class="btn">Submit</button>
-    </div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header role="banner" class="container" aria-label="Site header">
+        <div class="header-inner">
+            <a href="#" class="brand" aria-label="Home">
+                <span class="logo" role="img" aria-label="Accessible UI logo">UI</span>
+                <div>
+                    <strong style="font-size:1.05rem;">Accessible UI</strong>
+                    <div class="muted" style="font-size:0.85rem;">Improved layout & interactions</div>
+                </div>
+            </a>
+            <nav role="navigation" aria-label="Primary">
+                <a href="#" class="muted nav-link" style="text-decoration:none; font-size:0.95rem;" title="Documentation">Docs</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" role="main" class="container">
+        <section class="card" aria-labelledby="welcome-heading">
+            <h1 id="welcome-heading">Welcome!</h1>
+            <p class="lead">This example demonstrates accessibility and UX improvements: readable contrast, keyboard focus, responsive layout, and better interactions.</p>
+
+            <form id="contact-form" class="row" aria-describedby="form-help">
+                <div>
+                    <label for="name">Full name <span class="visually-hidden">(required)</span></label>
+                    <input id="name" name="name" type="text" placeholder="e.g., Jane Doe" required aria-required="true" aria-describedby="name-help" autocomplete="name">
+                    <div id="name-help" class="muted" style="font-size:0.85rem;">Enter your name for a personalized experience.</div>
+                </div>
+
+                <div>
+                    <label for="email">Email address <span class="visually-hidden">(optional)</span></label>
+                    <input id="email" name="email" type="email" placeholder="you@example.com" aria-describedby="email-help" autocomplete="email">
+                    <div id="email-help" class="muted" style="font-size:0.85rem;">Optional — we won't spam you.</div>
+                </div>
+
+                <div style="grid-column: 1 / -1; display:flex; gap:12px; align-items:center;">
+                    <button type="submit" class="btn" aria-label="Submit form">Submit</button>
+                    <button type="reset" class="btn" style="background:#94a3b8;" aria-label="Reset form">Reset</button>
+                </div>
+
+                <div id="form-status" class="status visually-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+                <div id="form-help" class="muted" style="grid-column:1 / -1;">Keyboard: Tab to focus, Enter to submit. All fields are labeled and provide visible focus rings.</div>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="accessibility-heading" style="margin-top:16px;">
+            <h2 id="accessibility-heading" style="font-size:1.1rem; margin:0 0 8px;">Accessibility notes</h2>
+            <ul class="muted" style="margin:0; padding-left:20px;">
+                <li>Properly associated <code>label</code> elements for form controls.</li>
+                <li>Contrasting colors and visible focus rings for keyboard users.</li>
+                <li>Responsive layout using CSS Grid and media queries.</li>
+                <li>Semantic landmarks: <code>header</code>, <code>main</code>, and <code>footer</code>.</li>
+            </ul>
+        </section>
+
+        <footer class="container" role="contentinfo">
+            <small>&copy; 2025 Accessible UI — Example</small>
+        </footer>
+    </main>
+
+    <script>
+        // Simple client-side validation and accessible status updates
+        const form = document.getElementById('contact-form');
+        const status = document.getElementById('form-status');
+        status.setAttribute('tabindex','-1');
+        status.setAttribute('aria-atomic','true');
+
+        form.addEventListener('submit', (e)=>{
+            e.preventDefault();
+            const name = document.getElementById('name');
+            const email = document.getElementById('email');
+            let hasError = false;
+            [name, email].forEach(el => {
+                el.classList.remove('error');
+                el.removeAttribute('aria-invalid');
+            });
+            status.classList.add('visually-hidden');
+
+            if (!name.value.trim()){
+                name.classList.add('error');
+                name.setAttribute('aria-invalid','true');
+                name.focus();
+                status.textContent = 'Please enter your full name.';
+                status.classList.remove('visually-hidden');
+                status.classList.remove('success');
+                status.classList.add('error');
+                status.focus();
+                hasError = true;
+                return;
+            }
+
+            if (email.value && !/^\S+@\S+\.\S+$/.test(email.value)){
+                email.classList.add('error');
+                email.setAttribute('aria-invalid','true');
+                email.focus();
+                status.textContent = 'Please provide a valid email address, or leave it empty.';
+                status.classList.remove('visually-hidden');
+                status.classList.remove('success');
+                status.classList.add('error');
+                status.focus();
+                hasError = true;
+                return;
+            }
+
+            if (!hasError){
+                status.textContent = `Thanks, ${name.value}! We received your submission.`;
+                status.classList.remove('visually-hidden');
+                status.classList.remove('error');
+                status.classList.add('success');
+                status.focus();
+                form.reset();
+            }
+        });
+
+        // Clear validation states on reset so screen readers don't keep them
+        form.addEventListener('reset', ()=>{
+            const name = document.getElementById('name');
+            const email = document.getElementById('email');
+            [name, email].forEach(el => {
+                el.classList.remove('error');
+                el.removeAttribute('aria-invalid');
+            });
+            status.textContent = '';
+            status.classList.add('visually-hidden');
+        });
+    </script>
 </body>
 </html>
